@@ -1,75 +1,67 @@
-# cortico-world-time-anchor
+<p align="center">
+  <img src="./assets/icon.jpg" alt="时间怎么又乱了" width="280" />
+</p>
 
-Cortico World API v6 时间锚点插件（World ID：`time-anchor`）。零外部依赖，要求 Node.js `>= 22`，无构建步骤。
+# cortico-world-time-anchor（时间锚点）
 
-针对桌面宠物 / 长对话助手常见的时间概念混乱（跨天混淆、长间隔无感、几十秒短间隔就默认对方看完视频或吃完饭），本插件采用 **「0 次额外唤醒 + 保 Prompt Cache + 现实耗时约束」** 设计。
+> 让桌宠分清「今天 / 昨天 / 刚过去 20 秒还是 3 小时」，同时做到 **0 次额外唤醒**、**不破坏 Prompt Cache**。
 
----
-
-## 核心特性
-
-- **0 次额外唤醒（`piggyback` 搭顺风车）**：不设定时器、不主动调用 `pushEvent`，仅通过 `host.pushDeferred(..., { trigger: 'piggyback' })` 随自然事件批次附带时间锚点。
-- **Prompt Cache 友好**：`ENV_PROMPT.md` 仅包含固定时区 `{{time_anchor.timezone}}` 与静态解释规则，不把动态时间塞进系统前缀；`envPromptVars()` 严格纯函数无副作用。
-- **短间隔节奏 + 跨日/长间隔锚点**：
-  - 默认开启 `shortGapAnchor: true`：短间隔（`< gapThresholdMin`）附带秒/分钟节奏提示（如 `时间节奏：距上一轮主会话活跃仅 49 秒（不足 1 分钟）。`），约束模型尊重物理时间流逝。
-  - 跨自然日或达到间隔阈值（默认 `120` 分钟）时附带日期与大致间隔。
-  - 时钟回拨时输出明确异常与原始差值，保留高水位时间戳，不把负差值截成 0。
-- **1 个只读核对工具：`time_anchor_check({ target?, base? })`**
-  - 不传参数：返回当前精确时刻、配置时区自然日、作息归属提示与可确认的主会话活跃间隔。
-  - 传 `target`（可选 `base`，缺省为现在）：分别返回配置时区的自然日差 `calendarDays` 与精确实际时长 `duration`（拒收缺年份日期，纯日期不伪造精确小时数）。
-- **可观测前端面板：`时间锚点观测台`**
-  - 提供纯只读状态观测（当前时钟、作息归属、生效配置、上次活跃、距上次活跃时长、`piggyback` 挂起与下一轮模型可见锚点原话预览）。
+适用于 **Coopanion（Cortico World API v6）** 的轻量时间锚点插件（World ID：`time-anchor`）。零外部依赖，要求 Node.js `>= 22`。
 
 ---
 
-## 安装与配置
+## 解决什么痛点？
 
-### 1. 在 Coopanion 中安装
+- **刚聊 30 秒就以为你看完了长视频 / 出门吃完了饭**：默认开启 `shortGapAnchor`，短间隔随自然事件附带「仅过去 X 秒 / X 分钟」节奏提示，约束模型尊重现实物理耗时。
+- **跨天迷糊 / 隔了半天没感觉**：跨过 `00:00` 或距上次活跃超过阈值（默认 120 分钟）时，自动附带自然日与大致间隔。
+- **问“某天距今天几天”瞎猜**：提供只读工具 `time_anchor_check`，严格区分「自然日差」和「实际经过小时数」（纯日期不伪造小时数）。
+- **担心定时插件烧钱 / 毁缓存**：**0 个后台定时器、0 次主动唤醒**；固定规则与动态事件分离，不污染系统前缀，实测整体 Prompt Cache 命中率依然稳定。
 
-- **方式一（npm 安装）**：在 Coopanion 扩展管理中安装 `cortico-world-time-anchor`，或在其扩展目录执行：
-  ```bash
-  npm install cortico-world-time-anchor
-  ```
-- **方式二（本地 / `.tgz` 离线包）**：通过 Coopanion 扩展管理导入发布包 `.tgz` 或本地目录。
+---
 
-### 2. 启用与配置示例
+## 核心功能
 
-插件默认 `enabled: false`，请在配置中启用 `time-anchor`：
+- **搭顺风车注入（`piggyback`）**：仅随用户消息或自然事件顺路附带时间事实，没人理它时完全静默。
+- **固定前缀 + 1 个只读工具**：`ENV_PROMPT.md` 只放固定时区与解释规则；`time_anchor_check({ target?, base? })` 支持精确查时与日期差计算。
+- **可观测前端「时间锚点观测台」**：
+  - 大号实时时钟 + 作息归属提示；
+  - 实时预览「下一轮模型将看到的原话」；
+  - 支持在网页端直接修改 **长间隔阈值**、**作息切换小时（0–23 点）** 与 **短间隔节奏开关**（自动保存至 `config.json`）。
+
+---
+
+## 安装与启用
+
+### 在 Coopanion 中安装
+- **npm 安装**：在 Coopanion 扩展管理中搜索/安装 `cortico-world-time-anchor`（或在其扩展目录执行 `npm install cortico-world-time-anchor`）。
+- **离线导入**：在扩展管理导入 Release / 压缩包中的 `.tgz` 文件。
+
+### 配置示例（`config.json` -> `worlds`）
 
 ```json
 {
-  "worlds": {
-    "time-anchor": {
-      "enabled": true,
-      "gapThresholdMin": 120,
-      "sleepBoundaryHour": 4,
-      "shortGapAnchor": true
-    }
+  "time-anchor": {
+    "enabled": true,
+    "gapThresholdMin": 120,
+    "sleepBoundaryHour": 4,
+    "shortGapAnchor": true
   }
 }
 ```
 
-| 配置项 | 类型 | 默认值 | 说明 |
-|---|---|---|---|
-| `enabled` | `boolean` | `false` | 是否启用本世界 |
-| `gapThresholdMin` | `number` | `120` | 长间隔锚点阈值（正分钟数） |
-| `sleepBoundaryHour` | `number` | `4` | 作息归属日切换小时（`0–23` 整数，仅作息提示，不改变 `00:00` 自然日） |
-| `shortGapAnchor` | `boolean` | `true` | 是否在短间隔轮次附带秒/分钟节奏提示 |
+| 配置项 | 默认值 | 说明 |
+|---|---|---|
+| `enabled` | `false` | 是否启用本插件 |
+| `gapThresholdMin` | `120` | 长间隔锚点阈值（分钟） |
+| `sleepBoundaryHour` | `4` | 作息切换整点（0–23，仅作息提示，不改变 `00:00` 自然日） |
+| `shortGapAnchor` | `true` | 短间隔轮次是否附带秒/分钟节奏提示 |
 
-时区自动读取宿主 `ctx.timezone`（实例内固定，切换时区后需重启 World）。
-
----
-
-## 边界与定位说明
-
-- 不包含农历、节气、节日或定时报时（不与 `cortico-world-time` 重复）。
-- 不做“睡了一觉 / 醒来”的臆断；观测对象为主会话活跃，不代表用户本人互动或睡眠状态。
-- 状态持久化于 `dataDir/time-anchor-state.json`（原子写入；损坏时自动备份 `.corrupt-*` 并降级为未知历史）。
+> 时区自动跟随 Coopanion 宿主配置 / 系统时区，无需手动填写。
 
 ---
 
-## 开发与测试
+## 边界说明
 
-```bash
-node --test test/*.test.js
-```
+- 不包含农历、节气、节日或整点报时。
+- 不做“睡了一觉 / 醒来”的臆断；仅反映主会话可观察活跃时间。
+- 状态文件 `time-anchor-state.json` 采用原子写入，损坏自动备份降级。

@@ -23,12 +23,13 @@
   "main": "./src/index.js",
   "exports": { ".": "./src/index.js" },
   "engines": { "node": ">=22" },
-  "files": ["src", "describe.json", "ENV_PROMPT.md", "README.md", "LICENSE"],
+  "files": ["src", "assets", "describe.json", "ENV_PROMPT.md", "README.md", "LICENSE"],
   "scripts": { "test": "node --test test/*.test.js" },
   "cortico": {
     "kind": "world",
     "api": 6,
     "displayName": "时间锚点",
+    "icon": "assets/icon.jpg",
     "webUiClient": "src/webui.js",
     "describe": "describe.json",
     "locales": {
