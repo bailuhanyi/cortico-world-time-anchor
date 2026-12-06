@@ -299,7 +299,13 @@ test('webUi observer panel is strictly read-only and previews next anchor + chec
   const ui = setup.world.webUi('zh');
   assert.equal(ui.panels[0].id, 'observer');
   assert.equal(ui.config[0].owner, 'world:time-anchor');
-  assert.deepEqual(Object.keys(ui.config[0].schema.properties), ['gapThresholdMin', 'sleepBoundaryHour', 'shortGapAnchor']);
+  assert.deepEqual(
+    Object.keys(ui.config[0].schema.properties),
+    ['worlds.time-anchor.gapThresholdMin', 'worlds.time-anchor.sleepBoundaryHour', 'worlds.time-anchor.shortGapAnchor'],
+  );
+  for (const prop of Object.values(ui.config[0].schema.properties)) {
+    assert.equal(prop['x-hot'], true);
+  }
 
   setup.setNow('2026-12-06T12:30:00+08:00');
   const obs = await ui.invoke('observer', 'state', []);
@@ -317,4 +323,30 @@ test('webUi observer panel is strictly read-only and previews next anchor + chec
   assert.equal(calc.calendarDays, -1);
   assert.equal(calc.duration.milliseconds, -86_400_000);
   assert.equal(setup.disk.calls.length, callsAfterFirst);
+});
+
+test('turn ending after midnight does not suppress the next-day calendar anchor', async (context) => {
+  const setup = fixture(context, { previous: '2026-12-05T23:59:00+08:00', now: '2026-12-05T23:59:50+08:00', cfg: { shortGapAnchor: false } });
+  await setup.world.start(setup.host);
+  assert.deepEqual(await setup.deliver(), [null]);
+  setup.setNow('2026-12-06T00:00:10+08:00');
+  setup.world.onTurnEnded();
+  setup.setNow('2026-12-06T00:01:00+08:00');
+  assert.match((await setup.deliver())[0], /时间锚点：2026-12-06（Asia\/Shanghai）/);
+});
+
+test('in-place cfg updates reflect immediately in observer state', async (context) => {
+  const cfg = { gapThresholdMin: 120, sleepBoundaryHour: 4, shortGapAnchor: true };
+  const setup = fixture(context, { now: '2026-12-06T03:00:00+08:00', cfg });
+  await setup.world.start(setup.host);
+  const ui = setup.world.webUi('zh');
+  assert.match((await ui.invoke('observer', 'state', [])).routineText, /作息归属 2026-12-05/);
+  cfg.gapThresholdMin = 45;
+  cfg.sleepBoundaryHour = 2;
+  cfg.shortGapAnchor = false;
+  const obs = await ui.invoke('observer', 'state', []);
+  assert.equal(obs.gapThresholdMin, 45);
+  assert.equal(obs.sleepBoundaryHour, 2);
+  assert.equal(obs.shortGapAnchor, false);
+  assert.match(obs.routineText, /作息归属 2026-12-06/);
 });

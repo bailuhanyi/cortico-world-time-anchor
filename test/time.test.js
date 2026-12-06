@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readConfig, validateTimezone } from '../src/config.js';
-import { dayKey, parseInput, checkTime, routineHint, activityInterval } from '../src/time.js';
+import { dayKey, parseInput, checkTime, routineHint, activityInterval, shortPaceGap } from '../src/time.js';
 
 const timezone = 'Asia/Shanghai';
 const instant = (value) => Date.parse(value);
@@ -86,4 +86,11 @@ test('configuration rejects invalid thresholds, boundaries and timezones', () =>
   assert.throws(() => readConfig({ shortGapAnchor: 'true' }));
   assert.throws(() => validateTimezone('Invalid/Zone'));
   assert.throws(() => validateTimezone(''));
+});
+
+test('shortPaceGap caps sub-minute seconds at 59 instead of 60', () => {
+  assert.equal(shortPaceGap(59_499), '仅 59 秒（不足 1 分钟）');
+  assert.equal(shortPaceGap(59_500), '仅 59 秒（不足 1 分钟）');
+  assert.equal(shortPaceGap(59_999), '仅 59 秒（不足 1 分钟）');
+  assert.equal(shortPaceGap(60_000), '约 1 分钟');
 });

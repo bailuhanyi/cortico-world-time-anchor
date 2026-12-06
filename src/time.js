@@ -138,6 +138,6 @@ export function approximateGap(milliseconds) {
 
 export function shortPaceGap(milliseconds) {
   if (milliseconds < 1000) return '不足 1 秒';
-  if (milliseconds < 60_000) return `仅 ${Math.round(milliseconds / 1000)} 秒（不足 1 分钟）`;
+  if (milliseconds < 60_000) return `仅 ${Math.min(59, Math.round(milliseconds / 1000))} 秒（不足 1 分钟）`;
   return approximateGap(milliseconds);
 }

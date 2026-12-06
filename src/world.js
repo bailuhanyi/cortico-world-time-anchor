@@ -146,16 +146,18 @@ export class TimeAnchorWorld {
             ? 'Changes save to config.json and apply immediately on the next observation.'
             : '修改后自动保存到 config.json，并在下次观测或自然事件时生效。',
           properties: {
-            gapThresholdMin: {
+            [`worlds.${ID}.gapThresholdMin`]: {
               type: 'number',
               title: english ? 'Long-gap threshold' : '长间隔阈值',
               description: english
                 ? 'Emit a full date/gap anchor when inactive for at least this many minutes.'
                 : '距上次主会话活跃达到该分钟数时，附带日期与大致间隔锚点。',
               minimum: 1,
+              maximum: Math.floor(Number.MAX_SAFE_INTEGER / 60_000),
               'x-suffix': english ? 'min' : '分钟',
+              'x-hot': true,
             },
-            sleepBoundaryHour: {
+            [`worlds.${ID}.sleepBoundaryHour`]: {
               type: 'integer',
               title: english ? 'Routine day boundary hour' : '作息切换小时（0–23）',
               description: english
@@ -164,13 +166,15 @@ export class TimeAnchorWorld {
               minimum: 0,
               maximum: 23,
               'x-suffix': english ? ':00' : '点',
+              'x-hot': true,
             },
-            shortGapAnchor: {
+            [`worlds.${ID}.shortGapAnchor`]: {
               type: 'boolean',
               title: english ? 'Short-gap pacing' : '短间隔秒/分钟节奏',
               description: english
                 ? 'Append second/minute pacing on rapid turns below the long-gap threshold.'
                 : '未跨日且未达长间隔阈值时，是否附带“仅 X 秒/分钟”节奏提示。',
+              'x-hot': true,
             },
           },
         },
@@ -267,7 +271,11 @@ export class TimeAnchorWorld {
     if (!this.host) return;
     const nowMs = this.clock();
     if (this.state.lastObservedAtMs === null || nowMs >= this.state.lastObservedAtMs) {
-      this.state = { ...this.state, lastObservedAtMs: nowMs, lastDayKey: dayKey(nowMs, this.timezone) };
+      this.state = {
+        ...this.state,
+        lastObservedAtMs: nowMs,
+        lastDayKey: this.state.lastDayKey ?? dayKey(nowMs, this.timezone),
+      };
       this.store.save(this.state);
     }
     this.turnReference = undefined;
