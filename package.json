@@ -1,0 +1,39 @@
+{
+  "name": "cortico-world-time-anchor",
+  "version": "0.1.0",
+  "description": "固定时间规则、零额外唤醒的时间锚点与只读时间核对工具。",
+  "license": "MIT",
+  "author": "bailuhanyi2",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bailuhanyi/cortico-world-time-anchor.git"
+  },
+  "homepage": "https://github.com/bailuhanyi/cortico-world-time-anchor#readme",
+  "bugs": {
+    "url": "https://github.com/bailuhanyi/cortico-world-time-anchor/issues"
+  },
+  "keywords": [
+    "cortico",
+    "cortico-world",
+    "coopanion",
+    "time-anchor",
+    "prompt-cache"
+  ],
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": { ".": "./src/index.js" },
+  "engines": { "node": ">=22" },
+  "files": ["src", "describe.json", "ENV_PROMPT.md", "README.md", "LICENSE"],
+  "scripts": { "test": "node --test test/*.test.js" },
+  "cortico": {
+    "kind": "world",
+    "api": 6,
+    "displayName": "时间锚点",
+    "webUiClient": "src/webui.js",
+    "describe": "describe.json",
+    "locales": {
+      "zh": { "displayName": "时间锚点", "description": "跨日与久别时随自然事件提供时间基准，不额外唤醒。" },
+      "en": { "displayName": "Time Anchor", "description": "Calendar and activity anchors carried by natural events, without extra wake-ups." }
+    }
+  }
+}
