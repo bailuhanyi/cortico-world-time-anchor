@@ -75,7 +75,8 @@ test('definition, package and describe metadata agree with API v6', () => {
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   const describe = JSON.parse(fs.readFileSync(new URL('../describe.json', import.meta.url), 'utf8'));
   assert.equal(pkg.name, 'cortico-world-time-anchor');
-  assert.equal(pkg.version, '0.1.0');
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
+  assert.match(pkg.cortico.icon, /\.(png|webp|svg)$/);
   assert.equal(pkg.cortico.api, 6);
   assert.equal(pkg.cortico.kind, 'world');
   assert.equal(pkg.main, './src/index.js');

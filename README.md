@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/icon.jpg" alt="时间怎么又乱了" width="280" />
+  <img src="./assets/icon.png" alt="时间怎么又乱了" width="280" />
 </p>
 
 # cortico-world-time-anchor（时间锚点）
