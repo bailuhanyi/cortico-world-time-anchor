@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readConfig, validateTimezone } from '../src/config.js';
-import { dayKey, parseInput, checkTime, routineHint, activityInterval, shortPaceGap } from '../src/time.js';
+import { dayKey, parseInput, checkTime, routineHint, activityInterval, shortPaceGap, weekdayZh } from '../src/time.js';
 
 const timezone = 'Asia/Shanghai';
 const instant = (value) => Date.parse(value);
@@ -93,4 +93,23 @@ test('shortPaceGap caps sub-minute seconds at 59 instead of 60', () => {
   assert.equal(shortPaceGap(59_500), '仅 59 秒（不足 1 分钟）');
   assert.equal(shortPaceGap(59_999), '仅 59 秒（不足 1 分钟）');
   assert.equal(shortPaceGap(60_000), '约 1 分钟');
+});
+
+test('weekdayZh and addMinutes compute exact target timestamps and remaining time', () => {
+  assert.equal(weekdayZh(instant('2026-12-08T09:27:18+08:00'), timezone), '周二');
+  const nowMs = instant('2026-12-08T09:27:18+08:00');
+  const res = checkTime({ base: '2026-12-08 09:15:51', addMinutes: 20 }, nowMs, timezone, 4, null);
+  assert.equal(res.result.local, '2026-12-08 09:35:51');
+  assert.equal(res.result.weekday, '周二');
+  assert.equal(res.vsNow.status, 'remaining');
+  assert.equal(res.vsNow.milliseconds, 513_000);
+
+  const past = checkTime({ addMinutes: -30 }, nowMs, timezone, 4, null);
+  assert.equal(past.result.local, '2026-12-08 08:57:18');
+  assert.equal(past.vsNow.status, 'passed');
+  assert.equal(past.vsNow.minutes, -30);
+
+  assert.throws(() => checkTime({ target: '2026-12-08', addMinutes: 10 }, nowMs, timezone, 4, null));
+  assert.throws(() => checkTime({ base: '2026-12-08', addMinutes: 10 }, nowMs, timezone, 4, null));
+  assert.throws(() => checkTime({ addMinutes: NaN }, nowMs, timezone, 4, null));
 });

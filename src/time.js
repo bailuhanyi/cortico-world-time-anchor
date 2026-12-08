@@ -20,6 +20,10 @@ export function localTime(nowMs, timezone) {
   return `${dayKey(nowMs, timezone)} ${parts.hour}:${parts.minute}:${parts.second}`;
 }
 
+export function weekdayZh(nowMs, timezone) {
+  return new Intl.DateTimeFormat('zh-CN', { timeZone: timezone, weekday: 'short' }).format(nowMs);
+}
+
 function dateMs(year, month, day, hour = 0, minute = 0, second = 0, millisecond = 0) {
   const date = new Date(0);
   date.setUTCFullYear(year, month - 1, day);
@@ -106,14 +110,53 @@ export function activityInterval(nowMs, observedAtMs, timezone) {
 }
 
 export function checkTime(args, nowMs, timezone, sleepBoundaryHour, observedAtMs) {
-  if (!args || typeof args !== 'object' || Array.isArray(args) || Object.keys(args).some((key) => key !== 'target' && key !== 'base')) {
-    throw new TypeError('参数只能包含 target 和 base。');
+  if (!args || typeof args !== 'object' || Array.isArray(args) || Object.keys(args).some((key) => key !== 'target' && key !== 'base' && key !== 'addMinutes')) {
+    throw new TypeError('参数只能包含 target、base 和 addMinutes。');
   }
-  if (args.base !== undefined && args.target === undefined) throw new TypeError('提供 base 时必须同时提供 target。');
+  if (args.target !== undefined && args.addMinutes !== undefined) {
+    throw new TypeError('target 和 addMinutes 不能同时提供。');
+  }
+  if (args.base !== undefined && args.target === undefined && args.addMinutes === undefined) {
+    throw new TypeError('提供 base 时必须同时提供 target 或 addMinutes。');
+  }
   const current = {
     instantMs: nowMs, iso: new Date(nowMs).toISOString(), local: localTime(nowMs, timezone),
     timezone, date: dayKey(nowMs, timezone),
   };
+  if (args.addMinutes !== undefined) {
+    if (typeof args.addMinutes !== 'number' || !Number.isFinite(args.addMinutes)) {
+      throw new TypeError('addMinutes 必须是有限数字。');
+    }
+    const base = args.base === undefined
+      ? { input: 'now', date: current.date, instantMs: nowMs, precision: 'time' }
+      : parseInput(args.base, timezone);
+    if (base.instantMs === null) {
+      throw new TypeError('addMinutes 需要具体时刻作为 base，不能使用纯日期。');
+    }
+    const targetMs = base.instantMs + Math.round(args.addMinutes * 60_000);
+    if (!Number.isFinite(targetMs) || Number.isNaN(new Date(targetMs).getTime())) {
+      throw new RangeError('推算时刻超出可表示范围。');
+    }
+    const remainingMs = targetMs - nowMs;
+    return {
+      timezone,
+      base,
+      addMinutes: args.addMinutes,
+      result: {
+        instantMs: targetMs,
+        iso: new Date(targetMs).toISOString(),
+        local: localTime(targetMs, timezone),
+        date: dayKey(targetMs, timezone),
+        weekday: weekdayZh(targetMs, timezone),
+      },
+      vsNow: {
+        milliseconds: remainingMs,
+        minutes: remainingMs / 60_000,
+        status: remainingMs > 0 ? 'remaining' : remainingMs < 0 ? 'passed' : 'now',
+      },
+      note: '按配置时区与精确时间戳推算，未依赖模型心算。',
+    };
+  }
   if (args.target === undefined) {
     return { current, routine: routineHint(nowMs, timezone, sleepBoundaryHour), activity: activityInterval(nowMs, observedAtMs, timezone) };
   }

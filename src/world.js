@@ -1,16 +1,17 @@
 import { fileURLToPath } from 'node:url';
 import { ID, LABEL, EVENT_TYPE, readConfig, validateTimezone } from './config.js';
 import { emptyState, openState } from './state.js';
-import { dayKey, localTime, approximateGap, shortPaceGap, checkTime, routineHint } from './time.js';
+import { dayKey, localTime, weekdayZh, approximateGap, shortPaceGap, checkTime, routineHint } from './time.js';
 
 export const TOOL_SPEC = {
   name: 'time_anchor_check',
-  description: '只读核对当前精确时间、作息归属、可确认的主会话活跃间隔，或计算 target 相对 base（缺省为现在）的自然日差与实际时长。日期必须含年份；纯日期不计算实际时长。',
+  description: '只读核对当前精确时间、作息归属、可确认的主会话活跃间隔，计算 target 相对 base（缺省为现在）的自然日差与实际时长，或从 base 推算 addMinutes 分钟后的目标时刻及距今剩余时长。日期必须含年份；纯日期不计算实际时长。',
   parameters: {
     type: 'object',
     properties: {
       target: { type: 'string', description: 'YYYY-MM-DD、带明确偏移的 ISO 时间，或按配置时区解释的 YYYY-MM-DD HH:mm[:ss]。' },
-      base: { type: 'string', description: '同 target 格式；仅随 target 使用，省略为当前精确时刻。' },
+      base: { type: 'string', description: '同 target 格式；仅随 target 或 addMinutes 使用，省略为当前精确时刻。' },
+      addMinutes: { type: 'number', description: '在 base（缺省为现在）基础上加减的分钟数（正数向后、负数向前），用于倒计时/到点推算；不可与 target 同用。' },
     },
     additionalProperties: false,
   },
@@ -32,9 +33,11 @@ function formatAnchorText({ nowMs, previous, date, timezone, gapThresholdMin, sh
   const emitShort = !needsAnchor && previous !== null && shortGapAnchor && (nowMs - previous >= 1000) && nowMs !== lastAnchorAtMs;
   let text = null;
   if (emitAnchor) {
-    text = `时间锚点：${date}（${timezone}）。本次互动距上次主会话活跃${approximateGap(nowMs - previous)}（上次为 ${localTime(previous, timezone)}）。`;
+    const weekday = weekdayZh(nowMs, timezone);
+    text = `时间锚点：${date}（${weekday}，${timezone}）。本次互动距上次主会话活跃${approximateGap(nowMs - previous)}（上次为 ${localTime(previous, timezone)}）。`;
   } else if (emitShort) {
-    text = `时间节奏：当前 ${localTime(nowMs, timezone)}，距上一轮主会话活跃${shortPaceGap(nowMs - previous)}。`;
+    const weekday = weekdayZh(nowMs, timezone);
+    text = `时间节奏：当前 ${localTime(nowMs, timezone)}（${weekday}），距上一轮主会话活跃${shortPaceGap(nowMs - previous)}。`;
   }
   return { rollbackDetected: false, needsAnchor, emitAnchor, emitShort, text };
 }
@@ -63,7 +66,7 @@ export class TimeAnchorWorld {
     const nowMs = this.clock();
     const { gapThresholdMin, sleepBoundaryHour, shortGapAnchor } = readConfig(this.cfg);
     const today = dayKey(nowMs, this.timezone);
-    const weekday = new Intl.DateTimeFormat('zh-CN', { timeZone: this.timezone, weekday: 'short' }).format(nowMs);
+    const weekday = weekdayZh(nowMs, this.timezone);
     const routine = routineHint(nowMs, this.timezone, sleepBoundaryHour);
     const prev = this.state.lastObservedAtMs;
     const preview = formatAnchorText({

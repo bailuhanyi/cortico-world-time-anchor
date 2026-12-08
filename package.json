@@ -1,6 +1,6 @@
 {
   "name": "cortico-world-time-anchor",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "让桌宠分清「今天 / 昨天 / 几十秒还是几小时」，0 主动唤醒且保 Prompt Cache 的轻量时间锚点：聊 30 秒不再以为你刚出门吃完饭或看完长视频；跨过 00:00 或隔了半天自动补上日期和大致间隔；问“某天距今天几天”先查再答不瞎猜；全程不设后台定时器、不污染固定前缀，省钱又稳。",
   "license": "MIT",
   "author": "bailuhanyi2",

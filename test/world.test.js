@@ -87,6 +87,14 @@ test('definition, package and describe metadata agree with API v6', () => {
   assert.deepEqual(describe, definition.describe);
   assert.deepEqual(definition.defaults(), { enabled: false, gapThresholdMin: 120, sleepBoundaryHour: 4, shortGapAnchor: true });
   const defaults = definition.defaults();
+  for (const group of definition.create({ timezone, dataDir, cfg: {} }).webUi('zh').config) {
+    assert.equal(group.owner, `world:${definition.id}`);
+    for (const [key, prop] of Object.entries(group.schema.properties)) {
+      assert.ok(key.startsWith(`worlds.${definition.id}.`), `invalid config path: ${key}`);
+      assert.notEqual(defaults[key.slice(`worlds.${definition.id}.`.length)], undefined);
+      assert.equal(prop['x-hot'], true);
+    }
+  }
   defaults.gapThresholdMin = 5;
   assert.equal(definition.defaults().gapThresholdMin, 120);
 });
@@ -132,16 +140,16 @@ test('start queues only one piggyback and no timer; first observation and short 
 test('shortGapAnchor emits second/minute pacing by default for rapid turns', async (context) => {
   const setup = fixture(context, { previous: '2026-12-06T14:59:32+08:00', now: '2026-12-06T15:00:21+08:00' });
   await setup.world.start(setup.host);
-  assert.deepEqual(await setup.deliver(), ['时间节奏：当前 2026-12-06 15:00:21，距上一轮主会话活跃仅 49 秒（不足 1 分钟）。']);
+  assert.deepEqual(await setup.deliver(), ['时间节奏：当前 2026-12-06 15:00:21（周日），距上一轮主会话活跃仅 49 秒（不足 1 分钟）。']);
   setup.setNow('2026-12-06T15:02:21+08:00');
-  assert.deepEqual(await setup.deliver(), ['时间节奏：当前 2026-12-06 15:02:21，距上一轮主会话活跃约 2 分钟。']);
+  assert.deepEqual(await setup.deliver(), ['时间节奏：当前 2026-12-06 15:02:21（周日），距上一轮主会话活跃约 2 分钟。']);
 });
 
 test('midnight emits an anchor below the gap threshold, deduplicates and rearms', async (context) => {
   const setup = fixture(context, { previous: '2026-12-05T23:59:00+08:00', now: '2026-12-06T00:01:00+08:00' });
   await setup.world.start(setup.host);
   const [item] = setup.take();
-  assert.match(item.render(), /时间锚点：2026-12-06（Asia\/Shanghai）.*约 2 分钟/);
+  assert.match(item.render(), /时间锚点：2026-12-06（周日，Asia\/Shanghai）.*约 2 分钟/);
   assert.equal(item.render(), null);
   assert.equal(setup.pending(), 1);
   assert.deepEqual(await setup.deliver(), [null]);
@@ -332,7 +340,7 @@ test('turn ending after midnight does not suppress the next-day calendar anchor'
   setup.setNow('2026-12-06T00:00:10+08:00');
   setup.world.onTurnEnded();
   setup.setNow('2026-12-06T00:01:00+08:00');
-  assert.match((await setup.deliver())[0], /时间锚点：2026-12-06（Asia\/Shanghai）/);
+  assert.match((await setup.deliver())[0], /时间锚点：2026-12-06（周日，Asia\/Shanghai）/);
 });
 
 test('in-place cfg updates reflect immediately in observer state', async (context) => {

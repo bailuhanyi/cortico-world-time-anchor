@@ -3,7 +3,7 @@
 - **项目目录**：`E:\deep seek\time-world`
 - **包名 / World ID**：`cortico-world-time-anchor` / `time-anchor`（Cortico API v6）
 - **GitHub 仓库**：`https://github.com/bailuhanyi/cortico-world-time-anchor`（`main` 分支）
-- **当前版本**：`0.1.3`（待发布至 npm）
+- **当前版本**：`0.1.4`（待发布至 npm）
 - **测试命令**：`node --test "E:\deep seek\time-world\test\*.test.js"`（28/28 通过）
 
 ## 👤 用户已拍板决策
