@@ -3,7 +3,7 @@
   "version": "0.1.4",
   "description": "让桌宠分清「今天 / 昨天 / 几十秒还是几小时」，0 主动唤醒且保 Prompt Cache 的轻量时间锚点：聊 30 秒不再以为你刚出门吃完饭或看完长视频；跨过 00:00 或隔了半天自动补上日期和大致间隔；问“某天距今天几天”先查再答不瞎猜；全程不设后台定时器、不污染固定前缀，省钱又稳。",
   "license": "MIT",
-  "author": "bailuhanyi2",
+  "author": "青",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/bailuhanyi/cortico-world-time-anchor.git"
@@ -33,8 +33,8 @@
     "webUiClient": "src/webui.js",
     "describe": "describe.json",
     "locales": {
-      "zh": { "displayName": "时间锚点", "description": "跨日与久别时随自然事件提供时间基准，不额外唤醒。" },
-      "en": { "displayName": "Time Anchor", "description": "Calendar and activity anchors carried by natural events, without extra wake-ups." }
+      "zh": { "displayName": "时间锚点", "description": "帮桌宠分清「今天 / 昨天 / 周几 / 刚过去几十秒还是几小时」：每次自然对话或事件顺路带上当前精确时刻与间隔，避免聊几十秒就以为你看完长视频或提前以为下课；跨过 00:00 或久别后自动补齐日期锚点；自带只读查时与时间推算工具 time_anchor_check 及「时间锚点观测台」网页设置。全程 0 后台定时器、0 额外唤醒、不破坏 Prompt Cache。" },
+      "en": { "displayName": "Time Anchor", "description": "Keeps your companion grounded on dates, weekdays, and real elapsed time (seconds vs. hours) without extra wake-ups or breaking Prompt Cache: piggybacks exact clock & gap cues onto natural events, adds a full anchor across midnight or long gaps, and provides the read-only time_anchor_check tool plus a live Observer & Settings UI." }
     }
   }
 }
