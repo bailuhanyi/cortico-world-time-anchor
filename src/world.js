@@ -34,7 +34,7 @@ function formatAnchorText({ nowMs, previous, date, timezone, gapThresholdMin, sh
   if (emitAnchor) {
     text = `时间锚点：${date}（${timezone}）。本次互动距上次主会话活跃${approximateGap(nowMs - previous)}（上次为 ${localTime(previous, timezone)}）。`;
   } else if (emitShort) {
-    text = `时间节奏：距上一轮主会话活跃${shortPaceGap(nowMs - previous)}。`;
+    text = `时间节奏：当前 ${localTime(nowMs, timezone)}，距上一轮主会话活跃${shortPaceGap(nowMs - previous)}。`;
   }
   return { rollbackDetected: false, needsAnchor, emitAnchor, emitShort, text };
 }

@@ -3,7 +3,7 @@
 - **项目目录**：`E:\deep seek\time-world`
 - **包名 / World ID**：`cortico-world-time-anchor` / `time-anchor`（Cortico API v6）
 - **GitHub 仓库**：`https://github.com/bailuhanyi/cortico-world-time-anchor`（`main` 分支）
-- **当前版本**：`0.1.2`（待发布至 npm）
+- **当前版本**：`0.1.3`（待发布至 npm）
 - **测试命令**：`node --test "E:\deep seek\time-world\test\*.test.js"`（28/28 通过）
 
 ## 👤 用户已拍板决策
@@ -24,4 +24,5 @@
 - [x] `v0.1.0` 首次发布至 npm 与 GitHub
 - [x] 移除瞬移限制、升级观测台 UI、接入 `webUi().config`、封面转 PNG 并升至 `v0.1.1`
 - [x] 修复「网页端编辑配置与观测台显示不同步」问题并完成 Codex 全面复审
-- [ ] 发布 `v0.1.2` 至 npm（`npm publish`）
+- [x] `v0.1.3`：短间隔提示附带当前精确时刻、`ENV_PROMPT.md` 补充倒计时/到点核对约束
+- [ ] 发布 `v0.1.3` 至 npm（`npm publish`）

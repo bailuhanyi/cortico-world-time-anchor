@@ -132,9 +132,9 @@ test('start queues only one piggyback and no timer; first observation and short 
 test('shortGapAnchor emits second/minute pacing by default for rapid turns', async (context) => {
   const setup = fixture(context, { previous: '2026-12-06T14:59:32+08:00', now: '2026-12-06T15:00:21+08:00' });
   await setup.world.start(setup.host);
-  assert.deepEqual(await setup.deliver(), ['时间节奏：距上一轮主会话活跃仅 49 秒（不足 1 分钟）。']);
+  assert.deepEqual(await setup.deliver(), ['时间节奏：当前 2026-12-06 15:00:21，距上一轮主会话活跃仅 49 秒（不足 1 分钟）。']);
   setup.setNow('2026-12-06T15:02:21+08:00');
-  assert.deepEqual(await setup.deliver(), ['时间节奏：距上一轮主会话活跃约 2 分钟。']);
+  assert.deepEqual(await setup.deliver(), ['时间节奏：当前 2026-12-06 15:02:21，距上一轮主会话活跃约 2 分钟。']);
 });
 
 test('midnight emits an anchor below the gap threshold, deduplicates and rearms', async (context) => {
